@@ -1,0 +1,27 @@
+main:
+  params: [input]
+  steps:
+    - init_jules:
+        call: http.post
+        args:
+          url: https://jules-backend.run.app/api/v1/init
+          body: ${input}
+        result: repo_context
+    - ai_planning:
+        call: http.post
+        args:
+          url: https://jules-backend.run.app/api/v1/ai/plan
+          body: ${repo_context}
+        result: action_plan
+    - execution_loop:
+        call: http.post
+        args:
+          url: https://jules-backend.run.app/api/v1/execute
+          body: ${action_plan}
+        result: execution_result
+    - check_success:
+        switch:
+          - condition: ${execution_result.status == "failed"}
+            next: ai_planning # Probeer het opnieuw met de foutmelding als context
+    - final_report:
+        return: ${execution_result}

@@ -1,0 +1,8 @@
+{
+  "nix": {
+    "channel": "stable-23.11",
+    "pkgs": [
+      "pkgs.go"
+    ]
+  }
+}
